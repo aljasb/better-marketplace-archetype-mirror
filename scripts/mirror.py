@@ -1,0 +1,266 @@
+#!/usr/bin/env python3
+"""
+Marketplace -> Archetype Designer mirror.
+
+For every asset you publish to the Better Marketplace public library, this
+extracts the archetypes bundled inside that asset and writes them into a
+repository shaped like an Archetype Designer *local repository*:
+
+    archetypes/<class>/openEHR-EHR-<CLASS>.<concept>.v<n>.adl
+
+You then load this repo into Archetype Designer next to the live CKM mirror and
+use AD's own compare view to find archetypes that have newer versions upstream.
+AD also shows, per archetype, which templates reference it -- so you can see
+which Marketplace assets are affected by an upstream change.
+
+This script does NOT talk to the Marketplace and needs no credentials. It works
+on the asset file you already have locally before (or after) you upload it:
+a template fileset / bundle (.zip), an operational template (.opt / .xml), or a
+loose folder of any of these. The docs are explicit that filesets bundle the
+template together with its corresponding archetypes, so the archetypes are
+physically present inside the asset.
+
+Run it once per asset right after you publish:
+
+    python scripts/mirror.py --asset ./bmi-calculator.zip --name "bmi-calculator"
+
+Or point it at a folder holding several published assets to refresh them all:
+
+    python scripts/mirror.py --assets-dir ./published
+
+It is safe to re-run: archetypes are overwritten in place, the per-asset
+manifest is rewritten, and the repo-wide manifest is rebuilt from all per-asset
+manifests so it always reflects exactly what is currently mirrored.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as _dt
+import hashlib
+import json
+import re
+import sys
+import zipfile
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+ARCHETYPES_DIR = REPO_ROOT / "archetypes"
+MANIFESTS_DIR = REPO_ROOT / "manifests"
+BY_ASSET_DIR = MANIFESTS_DIR / "by-asset"
+
+ARCHETYPE_ID_RE = re.compile(
+    r"openEHR-EHR-[A-Z_]+\.[A-Za-z0-9_]+\.v[0-9]+(?:\.[0-9]+\.[0-9]+)?"
+)
+# Match the first archetype declaration line inside an .adl body.
+ADL_DECL_RE = re.compile(
+    r"archetype\b[^\n]*?(openEHR-EHR-[A-Z_]+\.[A-Za-z0-9_]+\.v[0-9]+)"
+)
+
+ASSET_SUFFIXES = {".zip", ".opt", ".xml", ".adl", ".adls"}
+
+
+# --------------------------------------------------------------------------- #
+# Identity / layout
+# --------------------------------------------------------------------------- #
+def id_parts(archetype_id: str) -> dict:
+    m = re.match(r"openEHR-EHR-([A-Z_]+)\.([A-Za-z0-9_]+)\.v([0-9]+)", archetype_id)
+    rm, concept, major = (m.group(1), m.group(2), m.group(3)) if m else ("UNKNOWN", archetype_id, "")
+    return {"id": archetype_id, "rm_class": rm, "concept": concept, "major_version": major}
+
+
+def archetype_path(archetype_id: str) -> Path:
+    """AD local-repo layout: archetypes/<lowercase class>/<id>.adl"""
+    rm = id_parts(archetype_id)["rm_class"].lower()
+    return ARCHETYPES_DIR / rm / f"{archetype_id}.adl"
+
+
+# --------------------------------------------------------------------------- #
+# Extraction
+# --------------------------------------------------------------------------- #
+def _adl_id(text: str) -> str | None:
+    """The archetype id declared by an .adl body, if any."""
+    m = ADL_DECL_RE.search(text) or ARCHETYPE_ID_RE.search(text[:2000])
+    return m.group(1) if hasattr(m, "group") and m and m.re is ADL_DECL_RE else (m.group(0) if m else None)
+
+
+def _collect_from_text(name: str, text: str, found: dict[str, str], referenced: set[str]) -> None:
+    """Pull archetypes out of one in-memory file.
+
+    .adl/.adls  -> the file *is* an archetype; store its full content.
+    .opt/.xml   -> the file *references/embeds* archetype ids; record the ids.
+                   If the OPT also embeds full archetype bodies, those are
+                   captured too via the .adl path when present in the bundle.
+    """
+    lower = name.lower()
+    if lower.endswith((".adl", ".adls")):
+        aid = _adl_id(text)
+        if aid:
+            found[aid] = text
+            referenced.add(aid)
+    elif lower.endswith((".opt", ".xml")):
+        referenced.update(ARCHETYPE_ID_RE.findall(text))
+
+
+def _read_zip(path: Path, found: dict[str, str], referenced: set[str]) -> None:
+    with zipfile.ZipFile(path) as z:
+        for info in z.infolist():
+            if info.is_dir():
+                continue
+            inner = info.filename
+            if inner.lower().endswith((".adl", ".adls", ".opt", ".xml")):
+                try:
+                    text = z.read(info).decode("utf-8", "replace")
+                except Exception:
+                    continue
+                _collect_from_text(inner, text, found, referenced)
+            elif inner.lower().endswith(".zip"):
+                # Nested bundle: extract to memory and recurse.
+                import io
+                try:
+                    with zipfile.ZipFile(io.BytesIO(z.read(info))) as zz:
+                        for ii in zz.infolist():
+                            if ii.is_dir():
+                                continue
+                            if ii.filename.lower().endswith((".adl", ".adls", ".opt", ".xml")):
+                                t = zz.read(ii).decode("utf-8", "replace")
+                                _collect_from_text(ii.filename, t, found, referenced)
+                except Exception:
+                    pass
+
+
+def extract_asset(path: Path) -> tuple[dict[str, str], set[str]]:
+    """Return (archetype_id -> adl content) and the full set of referenced ids."""
+    found: dict[str, str] = {}
+    referenced: set[str] = set()
+    if path.is_dir():
+        for f in path.rglob("*"):
+            if f.is_file() and f.suffix.lower() in ASSET_SUFFIXES:
+                if f.suffix.lower() == ".zip":
+                    _read_zip(f, found, referenced)
+                else:
+                    _collect_from_text(f.name, f.read_text("utf-8", "replace"), found, referenced)
+    elif path.suffix.lower() == ".zip":
+        _read_zip(path, found, referenced)
+    elif path.suffix.lower() in ASSET_SUFFIXES:
+        _collect_from_text(path.name, path.read_text("utf-8", "replace"), found, referenced)
+    else:
+        raise SystemExit(f"Unsupported asset: {path} (expected .zip/.opt/.xml/.adl or a folder)")
+    return found, referenced
+
+
+# --------------------------------------------------------------------------- #
+# Writing
+# --------------------------------------------------------------------------- #
+def mirror_one(asset_path: Path, asset_name: str) -> dict:
+    found, referenced = extract_asset(asset_path)
+
+    written, missing = [], []
+    for aid in sorted(referenced):
+        content = found.get(aid)
+        if content is None:
+            # Referenced by a template/OPT but no full .adl body present in the
+            # asset. Recorded so you can see the gap; nothing to mirror.
+            missing.append(aid)
+            continue
+        p = archetype_path(aid)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(content, encoding="utf-8")
+        written.append(aid)
+
+    asset_manifest = {
+        "asset": asset_name,
+        "source_file": asset_path.name,
+        "mirrored_at": _dt.datetime.now(_dt.timezone.utc).isoformat(),
+        "archetype_count": len(written),
+        "missing_count": len(missing),
+        "archetypes": [
+            {**id_parts(a), "path": str(archetype_path(a).relative_to(REPO_ROOT))}
+            for a in written
+        ],
+        "referenced_but_not_bundled": missing,
+    }
+    BY_ASSET_DIR.mkdir(parents=True, exist_ok=True)
+    safe = re.sub(r"[^A-Za-z0-9._-]+", "-", asset_name).strip("-") or "asset"
+    (BY_ASSET_DIR / f"{safe}.json").write_text(
+        json.dumps(asset_manifest, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    return asset_manifest
+
+
+def rebuild_repo_manifest() -> dict:
+    """Rebuild the repo-wide manifest from all per-asset manifests + disk state."""
+    per_asset = []
+    for f in sorted(BY_ASSET_DIR.glob("*.json")):
+        per_asset.append(json.loads(f.read_text("utf-8")))
+
+    # Union of archetypes actually on disk, with a hash and which assets use them.
+    usage: dict[str, set[str]] = {}
+    for am in per_asset:
+        for a in am["archetypes"]:
+            usage.setdefault(a["id"], set()).add(am["asset"])
+
+    archetypes = []
+    for adl in sorted(ARCHETYPES_DIR.rglob("*.adl")):
+        aid_m = ARCHETYPE_ID_RE.search(adl.stem)
+        if not aid_m:
+            continue
+        aid = aid_m.group(0)
+        archetypes.append({
+            **id_parts(aid),
+            "path": str(adl.relative_to(REPO_ROOT)),
+            "sha256": hashlib.sha256(adl.read_bytes()).hexdigest(),
+            "used_by_assets": sorted(usage.get(aid, [])),
+        })
+
+    manifest = {
+        "generated_at": _dt.datetime.now(_dt.timezone.utc).isoformat(),
+        "asset_count": len(per_asset),
+        "archetype_count": len(archetypes),
+        "assets": [am["asset"] for am in per_asset],
+        "archetypes": archetypes,
+    }
+    (MANIFESTS_DIR / "manifest.json").write_text(
+        json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    return manifest
+
+
+# --------------------------------------------------------------------------- #
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Mirror archetypes from published Marketplace assets.")
+    ap.add_argument("--asset", help="Path to one published asset (.zip/.opt/.xml/.adl or folder)")
+    ap.add_argument("--name", help="Asset name for the per-asset manifest (e.g. bmi-calculator)")
+    ap.add_argument("--assets-dir", help="Folder containing several assets; each is mirrored")
+    args = ap.parse_args()
+
+    if args.assets_dir:
+        root = Path(args.assets_dir)
+        if not root.is_dir():
+            raise SystemExit(f"Not a folder: {args.assets_dir}")
+        assets = [p for p in sorted(root.iterdir())
+                  if p.suffix.lower() in ASSET_SUFFIXES or p.is_dir()]
+        if not assets:
+            raise SystemExit("No assets found in folder.")
+        for p in assets:
+            am = mirror_one(p, args.name or p.stem)
+            print(f"  {am['asset']}: {am['archetype_count']} archetypes "
+                  f"({am['missing_count']} referenced-not-bundled)", file=sys.stderr)
+    elif args.asset:
+        p = Path(args.asset)
+        if not p.exists():
+            raise SystemExit(f"Not found: {args.asset}")
+        am = mirror_one(p, args.name or p.stem)
+        print(f"  {am['asset']}: {am['archetype_count']} archetypes "
+              f"({am['missing_count']} referenced-not-bundled)", file=sys.stderr)
+    else:
+        raise SystemExit("Provide --asset (with --name) or --assets-dir.")
+
+    repo = rebuild_repo_manifest()
+    print(f"\nRepo now mirrors {repo['archetype_count']} archetypes "
+          f"across {repo['asset_count']} assets.", file=sys.stderr)
+    print("Load ./archetypes into Archetype Designer and compare against CKM.", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()
