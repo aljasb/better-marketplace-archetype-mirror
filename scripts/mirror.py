@@ -102,18 +102,49 @@ def _collect_from_text(name: str, text: str, found: dict[str, str], referenced: 
         referenced.update(ARCHETYPE_ID_RE.findall(text))
 
 
-def _read_zip(path: Path, found: dict[str, str], referenced: set[str]) -> None:
+def _harvest_manifest(data: dict, referenced: set[str], meta: dict) -> None:
+    """Read a Better fileset manifest.json for authoritative dependencies.
+
+    Captures every archetype id under any `dependsOn`/`reference` and any
+    archetype-typed `entries`, plus the template id/name when present.
+    """
+    def walk(obj):
+        if isinstance(obj, dict):
+            ref = obj.get("reference")
+            if isinstance(ref, str) and ARCHETYPE_ID_RE.fullmatch(ref):
+                referenced.add(ref)
+            if obj.get("type") == "archetype" and isinstance(obj.get("id"), str) \
+                    and ARCHETYPE_ID_RE.fullmatch(obj["id"]):
+                referenced.add(obj["id"])
+            if obj.get("type") in ("template", "opt") and isinstance(obj.get("id"), str):
+                meta.setdefault("template_ids", set()).add(obj["id"])
+            for v in obj.values():
+                walk(v)
+        elif isinstance(obj, list):
+            for v in obj:
+                walk(v)
+    walk(data)
+
+
+def _read_zip(path: Path, found: dict[str, str], referenced: set[str], meta: dict) -> None:
     with zipfile.ZipFile(path) as z:
         for info in z.infolist():
             if info.is_dir():
                 continue
             inner = info.filename
+            base = inner.rsplit("/", 1)[-1].lower()
             if inner.lower().endswith((".adl", ".adls", ".opt", ".xml")):
                 try:
                     text = z.read(info).decode("utf-8", "replace")
                 except Exception:
                     continue
                 _collect_from_text(inner, text, found, referenced)
+            elif base == "manifest.json":
+                # Better's own fileset manifest: authoritative dependency record.
+                try:
+                    _harvest_manifest(json.loads(z.read(info).decode("utf-8", "replace")), referenced, meta)
+                except Exception:
+                    pass
             elif inner.lower().endswith(".zip"):
                 # Nested bundle: extract to memory and recurse.
                 import io
@@ -122,38 +153,50 @@ def _read_zip(path: Path, found: dict[str, str], referenced: set[str]) -> None:
                         for ii in zz.infolist():
                             if ii.is_dir():
                                 continue
+                            iibase = ii.filename.rsplit("/", 1)[-1].lower()
                             if ii.filename.lower().endswith((".adl", ".adls", ".opt", ".xml")):
                                 t = zz.read(ii).decode("utf-8", "replace")
                                 _collect_from_text(ii.filename, t, found, referenced)
+                            elif iibase == "manifest.json":
+                                try:
+                                    _harvest_manifest(json.loads(zz.read(ii).decode("utf-8", "replace")), referenced, meta)
+                                except Exception:
+                                    pass
                 except Exception:
                     pass
 
 
-def extract_asset(path: Path) -> tuple[dict[str, str], set[str]]:
-    """Return (archetype_id -> adl content) and the full set of referenced ids."""
+def extract_asset(path: Path) -> tuple[dict[str, str], set[str], dict]:
+    """Return (archetype_id -> adl content), referenced ids, and metadata."""
     found: dict[str, str] = {}
     referenced: set[str] = set()
+    meta: dict = {}
     if path.is_dir():
         for f in path.rglob("*"):
             if f.is_file() and f.suffix.lower() in ASSET_SUFFIXES:
                 if f.suffix.lower() == ".zip":
-                    _read_zip(f, found, referenced)
+                    _read_zip(f, found, referenced, meta)
                 else:
                     _collect_from_text(f.name, f.read_text("utf-8", "replace"), found, referenced)
+            elif f.is_file() and f.name.lower() == "manifest.json":
+                try:
+                    _harvest_manifest(json.loads(f.read_text("utf-8", "replace")), referenced, meta)
+                except Exception:
+                    pass
     elif path.suffix.lower() == ".zip":
-        _read_zip(path, found, referenced)
+        _read_zip(path, found, referenced, meta)
     elif path.suffix.lower() in ASSET_SUFFIXES:
         _collect_from_text(path.name, path.read_text("utf-8", "replace"), found, referenced)
     else:
         raise SystemExit(f"Unsupported asset: {path} (expected .zip/.opt/.xml/.adl or a folder)")
-    return found, referenced
+    return found, referenced, meta
 
 
 # --------------------------------------------------------------------------- #
 # Writing
 # --------------------------------------------------------------------------- #
 def mirror_one(asset_path: Path, asset_name: str) -> dict:
-    found, referenced = extract_asset(asset_path)
+    found, referenced, meta = extract_asset(asset_path)
 
     written, missing = [], []
     for aid in sorted(referenced):
@@ -172,6 +215,7 @@ def mirror_one(asset_path: Path, asset_name: str) -> dict:
         "asset": asset_name,
         "source_file": asset_path.name,
         "mirrored_at": _dt.datetime.now(_dt.timezone.utc).isoformat(),
+        "templates": sorted(meta.get("template_ids", [])),
         "archetype_count": len(written),
         "missing_count": len(missing),
         "archetypes": [
