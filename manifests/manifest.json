@@ -1,0 +1,76 @@
+{
+  "generated_at": "2026-06-26T12:43:20.037346+00:00",
+  "asset_count": 1,
+  "archetype_count": 6,
+  "assets": [
+    "spirometry-result-entry"
+  ],
+  "archetypes": [
+    {
+      "id": "openEHR-EHR-CLUSTER.xds_metadata.v0",
+      "rm_class": "CLUSTER",
+      "concept": "xds_metadata",
+      "major_version": "0",
+      "path": "archetypes/cluster/openEHR-EHR-CLUSTER.xds_metadata.v0.adl",
+      "sha256": "100f2e9e3924bd36249ccf71435c686e690402af25a05d048d0fc960e8832d72",
+      "used_by_assets": [
+        "spirometry-result-entry"
+      ]
+    },
+    {
+      "id": "openEHR-EHR-COMPOSITION.report.v1",
+      "rm_class": "COMPOSITION",
+      "concept": "report",
+      "major_version": "1",
+      "path": "archetypes/composition/openEHR-EHR-COMPOSITION.report.v1.adl",
+      "sha256": "a12f0868d504c474c4c1fad556d8994d4cc0e03e552578b9600baac8dc4bc725",
+      "used_by_assets": [
+        "spirometry-result-entry"
+      ]
+    },
+    {
+      "id": "openEHR-EHR-EVALUATION.gender.v1",
+      "rm_class": "EVALUATION",
+      "concept": "gender",
+      "major_version": "1",
+      "path": "archetypes/evaluation/openEHR-EHR-EVALUATION.gender.v1.adl",
+      "sha256": "1bbe8ba369f70b44ab6ca090b074dbbda91125b74c02a7e9af1aae950a68447a",
+      "used_by_assets": [
+        "spirometry-result-entry"
+      ]
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.age_assertion.v1",
+      "rm_class": "OBSERVATION",
+      "concept": "age_assertion",
+      "major_version": "1",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.age_assertion.v1.adl",
+      "sha256": "8c89c9c3d4d5ed6cb9fa5d975d0019a2f5db42148817a496d78e60ef02494dee",
+      "used_by_assets": [
+        "spirometry-result-entry"
+      ]
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.height.v2",
+      "rm_class": "OBSERVATION",
+      "concept": "height",
+      "major_version": "2",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.height.v2.adl",
+      "sha256": "8e2fa197501f8975b69c68bb15b87be778085b4a6037c8182951cf16f221c795",
+      "used_by_assets": [
+        "spirometry-result-entry"
+      ]
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.spirometry_result.v2",
+      "rm_class": "OBSERVATION",
+      "concept": "spirometry_result",
+      "major_version": "2",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.spirometry_result.v2.adl",
+      "sha256": "782b2e31d4dd2bf92aad4b6369d39dae8b559f9eb579a69008dd4ffe216f999a",
+      "used_by_assets": [
+        "spirometry-result-entry"
+      ]
+    }
+  ]
+}

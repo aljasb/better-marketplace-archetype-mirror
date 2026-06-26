@@ -1,0 +1,55 @@
+{
+  "asset": "spirometry-result-entry",
+  "source_file": "Spirometry_result_entry_1_2_0_FORM.zip",
+  "mirrored_at": "2026-06-26T12:43:20.036075+00:00",
+  "templates": [
+    "Spirometry"
+  ],
+  "archetype_count": 6,
+  "missing_count": 0,
+  "archetypes": [
+    {
+      "id": "openEHR-EHR-CLUSTER.xds_metadata.v0",
+      "rm_class": "CLUSTER",
+      "concept": "xds_metadata",
+      "major_version": "0",
+      "path": "archetypes/cluster/openEHR-EHR-CLUSTER.xds_metadata.v0.adl"
+    },
+    {
+      "id": "openEHR-EHR-COMPOSITION.report.v1",
+      "rm_class": "COMPOSITION",
+      "concept": "report",
+      "major_version": "1",
+      "path": "archetypes/composition/openEHR-EHR-COMPOSITION.report.v1.adl"
+    },
+    {
+      "id": "openEHR-EHR-EVALUATION.gender.v1",
+      "rm_class": "EVALUATION",
+      "concept": "gender",
+      "major_version": "1",
+      "path": "archetypes/evaluation/openEHR-EHR-EVALUATION.gender.v1.adl"
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.age_assertion.v1",
+      "rm_class": "OBSERVATION",
+      "concept": "age_assertion",
+      "major_version": "1",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.age_assertion.v1.adl"
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.height.v2",
+      "rm_class": "OBSERVATION",
+      "concept": "height",
+      "major_version": "2",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.height.v2.adl"
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.spirometry_result.v2",
+      "rm_class": "OBSERVATION",
+      "concept": "spirometry_result",
+      "major_version": "2",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.spirometry_result.v2.adl"
+    }
+  ],
+  "referenced_but_not_bundled": []
+}
