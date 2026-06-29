@@ -1,11 +1,23 @@
 {
-  "generated_at": "2026-06-26T12:43:20.037346+00:00",
-  "asset_count": 1,
-  "archetype_count": 6,
+  "generated_at": "2026-06-29T09:07:19.616943+00:00",
+  "asset_count": 2,
+  "archetype_count": 20,
   "assets": [
+    "BUNDLE_ABCD__score_for_TIA_1_0_20",
     "spirometry-result-entry"
   ],
   "archetypes": [
+    {
+      "id": "openEHR-EHR-CLUSTER.laboratory_test_analyte.v1",
+      "rm_class": "CLUSTER",
+      "concept": "laboratory_test_analyte",
+      "major_version": "1",
+      "path": "archetypes/cluster/openEHR-EHR-CLUSTER.laboratory_test_analyte.v1.adl",
+      "sha256": "d438f6382f1232fb609195f014bf4f8c505a8a37c477aa7fb5099eae29caa9f4",
+      "used_by_assets": [
+        "BUNDLE_ABCD__score_for_TIA_1_0_20"
+      ]
+    },
     {
       "id": "openEHR-EHR-CLUSTER.xds_metadata.v0",
       "rm_class": "CLUSTER",
@@ -15,6 +27,17 @@
       "sha256": "100f2e9e3924bd36249ccf71435c686e690402af25a05d048d0fc960e8832d72",
       "used_by_assets": [
         "spirometry-result-entry"
+      ]
+    },
+    {
+      "id": "openEHR-EHR-COMPOSITION.encounter.v1",
+      "rm_class": "COMPOSITION",
+      "concept": "encounter",
+      "major_version": "1",
+      "path": "archetypes/composition/openEHR-EHR-COMPOSITION.encounter.v1.adl",
+      "sha256": "8bee8301477d1ffac6307b9a4db9c2482345b7e2c6e36d8fb8cbf7d7fb2020f2",
+      "used_by_assets": [
+        "BUNDLE_ABCD__score_for_TIA_1_0_20"
       ]
     },
     {
@@ -36,7 +59,19 @@
       "path": "archetypes/evaluation/openEHR-EHR-EVALUATION.gender.v1.adl",
       "sha256": "1bbe8ba369f70b44ab6ca090b074dbbda91125b74c02a7e9af1aae950a68447a",
       "used_by_assets": [
+        "BUNDLE_ABCD__score_for_TIA_1_0_20",
         "spirometry-result-entry"
+      ]
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.abcd2_score.v0",
+      "rm_class": "OBSERVATION",
+      "concept": "abcd2_score",
+      "major_version": "0",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.abcd2_score.v0.adl",
+      "sha256": "8f48f2f02a2268ab2a00886a53a76b62aa21b50a9482611d0ed649798ce2f7fd",
+      "used_by_assets": [
+        "BUNDLE_ABCD__score_for_TIA_1_0_20"
       ]
     },
     {
@@ -47,7 +82,74 @@
       "path": "archetypes/observation/openEHR-EHR-OBSERVATION.age_assertion.v1.adl",
       "sha256": "8c89c9c3d4d5ed6cb9fa5d975d0019a2f5db42148817a496d78e60ef02494dee",
       "used_by_assets": [
+        "BUNDLE_ABCD__score_for_TIA_1_0_20",
         "spirometry-result-entry"
+      ]
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.air_score.v0",
+      "rm_class": "OBSERVATION",
+      "concept": "air_score",
+      "major_version": "0",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.air_score.v0.adl",
+      "sha256": "f4171a6a047f540f219355812e262de3edae3af4d9741362cf6f5d112dfc510b",
+      "used_by_assets": [
+        "BUNDLE_ABCD__score_for_TIA_1_0_20"
+      ]
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.body_surface_area.v1",
+      "rm_class": "OBSERVATION",
+      "concept": "body_surface_area",
+      "major_version": "1",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.body_surface_area.v1.adl",
+      "sha256": "26d6afc25dc86af0e73e2734d607fa6131a4c5a34ee58fdd0ecf50146c67cd10",
+      "used_by_assets": [
+        "BUNDLE_ABCD__score_for_TIA_1_0_20"
+      ]
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.body_weight.v2",
+      "rm_class": "OBSERVATION",
+      "concept": "body_weight",
+      "major_version": "2",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.body_weight.v2.adl",
+      "sha256": "950df0296bf94ef6b2e20492699e42571ae297050558295a0338d7b34b57ecb1",
+      "used_by_assets": [
+        "BUNDLE_ABCD__score_for_TIA_1_0_20"
+      ]
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.crb_65.v1",
+      "rm_class": "OBSERVATION",
+      "concept": "crb_65",
+      "major_version": "1",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.crb_65.v1.adl",
+      "sha256": "b89a8d1d4b46631442b505bd092029e094f37eb35cbc668cc3fb2feef10b416b",
+      "used_by_assets": [
+        "BUNDLE_ABCD__score_for_TIA_1_0_20"
+      ]
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.curb_65.v1",
+      "rm_class": "OBSERVATION",
+      "concept": "curb_65",
+      "major_version": "1",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.curb_65.v1.adl",
+      "sha256": "f61ce40a04a4ae44b6a78065d52bdeaabcd6d206d8ab2070da7053ad5fe8d10d",
+      "used_by_assets": [
+        "BUNDLE_ABCD__score_for_TIA_1_0_20"
+      ]
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.estimated_glomerular_filtration_rate.v0",
+      "rm_class": "OBSERVATION",
+      "concept": "estimated_glomerular_filtration_rate",
+      "major_version": "0",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.estimated_glomerular_filtration_rate.v0.adl",
+      "sha256": "5637662ef00d983c24531c78c0ee047fdc5d96600137a8e1b1320b3fe84de31d",
+      "used_by_assets": [
+        "BUNDLE_ABCD__score_for_TIA_1_0_20"
       ]
     },
     {
@@ -56,9 +158,65 @@
       "concept": "height",
       "major_version": "2",
       "path": "archetypes/observation/openEHR-EHR-OBSERVATION.height.v2.adl",
-      "sha256": "8e2fa197501f8975b69c68bb15b87be778085b4a6037c8182951cf16f221c795",
+      "sha256": "ff16a45ec478fe9f2d29dabcc221ed43f14160f3040605e5a1bccd3b3587c39e",
       "used_by_assets": [
+        "BUNDLE_ABCD__score_for_TIA_1_0_20",
         "spirometry-result-entry"
+      ]
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.laboratory_test_result.v1",
+      "rm_class": "OBSERVATION",
+      "concept": "laboratory_test_result",
+      "major_version": "1",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.laboratory_test_result.v1.adl",
+      "sha256": "16a2a17ff5abf661eb5a6aa74cd7f328c9079b1ab461ba0e80e99b7d085143cc",
+      "used_by_assets": [
+        "BUNDLE_ABCD__score_for_TIA_1_0_20"
+      ]
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.news2.v1",
+      "rm_class": "OBSERVATION",
+      "concept": "news2",
+      "major_version": "1",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.news2.v1.adl",
+      "sha256": "1f08a29de213524b2289a02d49380dc3330d1e570c22ed59538a7686941a7878",
+      "used_by_assets": [
+        "BUNDLE_ABCD__score_for_TIA_1_0_20"
+      ]
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.qsofa_score.v1",
+      "rm_class": "OBSERVATION",
+      "concept": "qsofa_score",
+      "major_version": "1",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.qsofa_score.v1.adl",
+      "sha256": "875670e4e5f7c9ed77afbc83268bdf309273bebc29562d00f9398a235d965159",
+      "used_by_assets": [
+        "BUNDLE_ABCD__score_for_TIA_1_0_20"
+      ]
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.rass.v0",
+      "rm_class": "OBSERVATION",
+      "concept": "rass",
+      "major_version": "0",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.rass.v0.adl",
+      "sha256": "9ec31b99c9173fa112ecf6e7e550b1012d0c0a3c0e1dfb15414d8095852f5ccc",
+      "used_by_assets": [
+        "BUNDLE_ABCD__score_for_TIA_1_0_20"
+      ]
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.sofa_score.v0",
+      "rm_class": "OBSERVATION",
+      "concept": "sofa_score",
+      "major_version": "0",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.sofa_score.v0.adl",
+      "sha256": "56a4113e1d0e7202255f9b7f97f327ebd1184319592550061f5ce011f3b7c3ea",
+      "used_by_assets": [
+        "BUNDLE_ABCD__score_for_TIA_1_0_20"
       ]
     },
     {

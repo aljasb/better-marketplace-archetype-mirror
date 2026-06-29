@@ -1,0 +1,152 @@
+{
+  "asset": "BUNDLE_ABCD__score_for_TIA_1_0_20",
+  "source_file": "BUNDLE_ABCD__score_for_TIA_1_0_20",
+  "mirrored_at": "2026-06-29T09:07:19.614612+00:00",
+  "templates": [
+    "ABCD² Score for TIA",
+    "Appendicitis Inflammatory Response (AIR) Score",
+    "Body Surface Area (BSA)",
+    "CURB-65",
+    "Creatinine clearance (Cockcroft-Gault equation)",
+    "National Early Warning Score (NEWS) 2",
+    "RASS",
+    "Sequential Organ Failure Assessment (SOFA) Score",
+    "crb-65",
+    "qSOFA (Quick SOFA) Score for Sepsis"
+  ],
+  "archetype_count": 17,
+  "missing_count": 10,
+  "archetypes": [
+    {
+      "id": "openEHR-EHR-CLUSTER.laboratory_test_analyte.v1",
+      "rm_class": "CLUSTER",
+      "concept": "laboratory_test_analyte",
+      "major_version": "1",
+      "path": "archetypes/cluster/openEHR-EHR-CLUSTER.laboratory_test_analyte.v1.adl"
+    },
+    {
+      "id": "openEHR-EHR-COMPOSITION.encounter.v1",
+      "rm_class": "COMPOSITION",
+      "concept": "encounter",
+      "major_version": "1",
+      "path": "archetypes/composition/openEHR-EHR-COMPOSITION.encounter.v1.adl"
+    },
+    {
+      "id": "openEHR-EHR-EVALUATION.gender.v1",
+      "rm_class": "EVALUATION",
+      "concept": "gender",
+      "major_version": "1",
+      "path": "archetypes/evaluation/openEHR-EHR-EVALUATION.gender.v1.adl"
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.abcd2_score.v0",
+      "rm_class": "OBSERVATION",
+      "concept": "abcd2_score",
+      "major_version": "0",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.abcd2_score.v0.adl"
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.age_assertion.v1",
+      "rm_class": "OBSERVATION",
+      "concept": "age_assertion",
+      "major_version": "1",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.age_assertion.v1.adl"
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.air_score.v0",
+      "rm_class": "OBSERVATION",
+      "concept": "air_score",
+      "major_version": "0",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.air_score.v0.adl"
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.body_surface_area.v1",
+      "rm_class": "OBSERVATION",
+      "concept": "body_surface_area",
+      "major_version": "1",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.body_surface_area.v1.adl"
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.body_weight.v2",
+      "rm_class": "OBSERVATION",
+      "concept": "body_weight",
+      "major_version": "2",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.body_weight.v2.adl"
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.crb_65.v1",
+      "rm_class": "OBSERVATION",
+      "concept": "crb_65",
+      "major_version": "1",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.crb_65.v1.adl"
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.curb_65.v1",
+      "rm_class": "OBSERVATION",
+      "concept": "curb_65",
+      "major_version": "1",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.curb_65.v1.adl"
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.estimated_glomerular_filtration_rate.v0",
+      "rm_class": "OBSERVATION",
+      "concept": "estimated_glomerular_filtration_rate",
+      "major_version": "0",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.estimated_glomerular_filtration_rate.v0.adl"
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.height.v2",
+      "rm_class": "OBSERVATION",
+      "concept": "height",
+      "major_version": "2",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.height.v2.adl"
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.laboratory_test_result.v1",
+      "rm_class": "OBSERVATION",
+      "concept": "laboratory_test_result",
+      "major_version": "1",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.laboratory_test_result.v1.adl"
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.news2.v1",
+      "rm_class": "OBSERVATION",
+      "concept": "news2",
+      "major_version": "1",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.news2.v1.adl"
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.qsofa_score.v1",
+      "rm_class": "OBSERVATION",
+      "concept": "qsofa_score",
+      "major_version": "1",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.qsofa_score.v1.adl"
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.rass.v0",
+      "rm_class": "OBSERVATION",
+      "concept": "rass",
+      "major_version": "0",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.rass.v0.adl"
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.sofa_score.v0",
+      "rm_class": "OBSERVATION",
+      "concept": "sofa_score",
+      "major_version": "0",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.sofa_score.v0.adl"
+    }
+  ],
+  "referenced_but_not_bundled": [
+    "openEHR-EHR-ACTION.procedure.v1",
+    "openEHR-EHR-CLUSTER.person.v1",
+    "openEHR-EHR-EVALUATION.food_nutrition_summary.v0",
+    "openEHR-EHR-EVALUATION.tobacco_smoking_summary.v1",
+    "openEHR-EHR-INSTRUCTION.service_request.v1",
+    "openEHR-EHR-OBSERVATION.body_mass_index.v2",
+    "openEHR-EHR-OBSERVATION.medication_screening.v1",
+    "openEHR-EHR-OBSERVATION.problem_screening.v1",
+    "openEHR-EHR-SECTION.adhoc.v1",
+    "openEHR-EHR-SECTION.referral_details.v0"
+  ]
+}
