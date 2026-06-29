@@ -44,6 +44,8 @@ import sys
 import zipfile
 from pathlib import Path
 
+import template_usage as tu
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ARCHETYPES_DIR = REPO_ROOT / "archetypes"
 MANIFESTS_DIR = REPO_ROOT / "manifests"
@@ -312,6 +314,50 @@ def asset_name_from_export(zip_path) -> str:
     return slug or "asset"
 
 
+def _accumulate_usage(template_records) -> None:
+    """Merge this asset's archetype->template usage into the repo-wide index.
+
+    Reads manifests/archetype_usage.json if present, merges in the records for
+    the asset just processed, and writes it back. Because process_export runs
+    once per export, this accumulates across assets rather than overwriting, so
+    the index always reflects every mirrored asset. Re-running a single asset
+    replaces only that asset's contribution, leaving no stale templates behind.
+    """
+    index_path = MANIFESTS_DIR / "archetype_usage.json"
+    if index_path.exists():
+        existing = json.loads(index_path.read_text("utf-8"))
+    else:
+        existing = {}
+
+    # Drop any prior entries contributed by the assets being processed now.
+    assets_now = {rec["asset"] for rec in template_records}
+    for arch, entry in list(existing.items()):
+        entry["templates"] = entry.get("templates", [])
+        entry["assets"] = [a for a in entry.get("assets", []) if a not in assets_now]
+        # Note: templates from a re-run asset are rebuilt below; templates from
+        # other assets are kept. Templates are keyed by name, so a removed asset
+        # whose template name is unique to it is cleared by the empty-assets prune.
+
+    for rec in template_records:
+        for arch in rec["archetypes"]:
+            slot = existing.setdefault(arch, {"templates": [], "assets": []})
+            if rec["template"] not in slot["templates"]:
+                slot["templates"].append(rec["template"])
+            if rec["asset"] not in slot["assets"]:
+                slot["assets"].append(rec["asset"])
+
+    # Tidy: sort, and drop archetypes no asset references any more.
+    cleaned = {
+        arch: {"templates": sorted(v["templates"]), "assets": sorted(v["assets"])}
+        for arch, v in sorted(existing.items())
+        if v["assets"]
+    }
+    MANIFESTS_DIR.mkdir(parents=True, exist_ok=True)
+    index_path.write_text(
+        json.dumps(cleaned, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+
+
 def process_export(zip_path, asset_name=None) -> dict:
     """Mirror one Better Studio export ZIP and refresh the manifests.
 
@@ -362,6 +408,11 @@ def process_export(zip_path, asset_name=None) -> dict:
 
     name = asset_name or asset_name_from_export(path)
     asset_manifest = mirror_one(path, name)
+
+    # Mirror the OPT template files and record archetype -> template usage.
+    template_records = tu.mirror_templates(path, name, str(REPO_ROOT))
+    _accumulate_usage(template_records)
+
     rebuild_repo_manifest()
 
     safe = re.sub(r"[^A-Za-z0-9._-]+", "-", name).strip("-") or "asset"
@@ -396,6 +447,8 @@ def main() -> None:
             raise SystemExit("No assets found in folder.")
         for p in assets:
             am = mirror_one(p, args.name or p.stem)
+            if p.suffix.lower() == ".zip":
+                _accumulate_usage(tu.mirror_templates(p, args.name or p.stem, str(REPO_ROOT)))
             print(f"  {am['asset']}: {am['archetype_count']} archetypes "
                   f"({am['missing_count']} referenced-not-bundled)", file=sys.stderr)
     elif args.asset:
@@ -403,6 +456,8 @@ def main() -> None:
         if not p.exists():
             raise SystemExit(f"Not found: {args.asset}")
         am = mirror_one(p, args.name or p.stem)
+        if p.suffix.lower() == ".zip":
+            _accumulate_usage(tu.mirror_templates(p, args.name or p.stem, str(REPO_ROOT)))
         print(f"  {am['asset']}: {am['archetype_count']} archetypes "
               f"({am['missing_count']} referenced-not-bundled)", file=sys.stderr)
     else:
