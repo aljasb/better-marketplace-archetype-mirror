@@ -1,0 +1,18 @@
+{
+  "asset": "Creatinine_clearance__Cockcroft_Gault_equation__TEMPLATE",
+  "source_file": "Creatinine_clearance__Cockcroft_Gault_equation__TEMPLATE.opt",
+  "mirrored_at": "2026-06-29T09:08:15.851375+00:00",
+  "templates": [],
+  "archetype_count": 0,
+  "missing_count": 7,
+  "archetypes": [],
+  "referenced_but_not_bundled": [
+    "openEHR-EHR-CLUSTER.laboratory_test_analyte.v1",
+    "openEHR-EHR-COMPOSITION.encounter.v1",
+    "openEHR-EHR-EVALUATION.gender.v1",
+    "openEHR-EHR-OBSERVATION.age_assertion.v1",
+    "openEHR-EHR-OBSERVATION.body_weight.v2",
+    "openEHR-EHR-OBSERVATION.estimated_glomerular_filtration_rate.v0",
+    "openEHR-EHR-OBSERVATION.laboratory_test_result.v1"
+  ]
+}

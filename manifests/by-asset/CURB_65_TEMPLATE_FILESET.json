@@ -1,0 +1,27 @@
+{
+  "asset": "CURB_65_TEMPLATE_FILESET",
+  "source_file": "CURB_65_TEMPLATE_FILESET.zip",
+  "mirrored_at": "2026-06-29T09:08:15.850853+00:00",
+  "templates": [
+    "CURB-65"
+  ],
+  "archetype_count": 2,
+  "missing_count": 0,
+  "archetypes": [
+    {
+      "id": "openEHR-EHR-COMPOSITION.encounter.v1",
+      "rm_class": "COMPOSITION",
+      "concept": "encounter",
+      "major_version": "1",
+      "path": "archetypes/composition/openEHR-EHR-COMPOSITION.encounter.v1.adl"
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.curb_65.v1",
+      "rm_class": "OBSERVATION",
+      "concept": "curb_65",
+      "major_version": "1",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.curb_65.v1.adl"
+    }
+  ],
+  "referenced_but_not_bundled": []
+}

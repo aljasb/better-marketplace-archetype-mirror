@@ -1,0 +1,27 @@
+{
+  "asset": "qSOFA__Quick_SOFA__Score_for_Sepsis_TEMPLATE_FILESET",
+  "source_file": "qSOFA__Quick_SOFA__Score_for_Sepsis_TEMPLATE_FILESET.zip",
+  "mirrored_at": "2026-06-29T09:08:15.861555+00:00",
+  "templates": [
+    "qSOFA (Quick SOFA) Score for Sepsis"
+  ],
+  "archetype_count": 2,
+  "missing_count": 0,
+  "archetypes": [
+    {
+      "id": "openEHR-EHR-COMPOSITION.encounter.v1",
+      "rm_class": "COMPOSITION",
+      "concept": "encounter",
+      "major_version": "1",
+      "path": "archetypes/composition/openEHR-EHR-COMPOSITION.encounter.v1.adl"
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.qsofa_score.v1",
+      "rm_class": "OBSERVATION",
+      "concept": "qsofa_score",
+      "major_version": "1",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.qsofa_score.v1.adl"
+    }
+  ],
+  "referenced_but_not_bundled": []
+}

@@ -1,0 +1,27 @@
+{
+  "asset": "National_Early_Warning_Score__NEWS__2_TEMPLATE_FILESET",
+  "source_file": "National_Early_Warning_Score__NEWS__2_TEMPLATE_FILESET.zip",
+  "mirrored_at": "2026-06-29T09:08:15.856268+00:00",
+  "templates": [
+    "National Early Warning Score (NEWS) 2"
+  ],
+  "archetype_count": 2,
+  "missing_count": 0,
+  "archetypes": [
+    {
+      "id": "openEHR-EHR-COMPOSITION.encounter.v1",
+      "rm_class": "COMPOSITION",
+      "concept": "encounter",
+      "major_version": "1",
+      "path": "archetypes/composition/openEHR-EHR-COMPOSITION.encounter.v1.adl"
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.news2.v1",
+      "rm_class": "OBSERVATION",
+      "concept": "news2",
+      "major_version": "1",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.news2.v1.adl"
+    }
+  ],
+  "referenced_but_not_bundled": []
+}

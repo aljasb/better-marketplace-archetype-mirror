@@ -1,0 +1,15 @@
+{
+  "asset": "Body_Surface_Area__BSA__TEMPLATE",
+  "source_file": "Body_Surface_Area__BSA__TEMPLATE.opt",
+  "mirrored_at": "2026-06-29T09:08:15.847932+00:00",
+  "templates": [],
+  "archetype_count": 0,
+  "missing_count": 4,
+  "archetypes": [],
+  "referenced_but_not_bundled": [
+    "openEHR-EHR-COMPOSITION.encounter.v1",
+    "openEHR-EHR-OBSERVATION.body_surface_area.v1",
+    "openEHR-EHR-OBSERVATION.body_weight.v2",
+    "openEHR-EHR-OBSERVATION.height.v2"
+  ]
+}

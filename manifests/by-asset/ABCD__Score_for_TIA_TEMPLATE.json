@@ -1,0 +1,13 @@
+{
+  "asset": "ABCD__Score_for_TIA_TEMPLATE",
+  "source_file": "ABCD__Score_for_TIA_TEMPLATE.opt",
+  "mirrored_at": "2026-06-29T09:08:15.844708+00:00",
+  "templates": [],
+  "archetype_count": 0,
+  "missing_count": 2,
+  "archetypes": [],
+  "referenced_but_not_bundled": [
+    "openEHR-EHR-COMPOSITION.encounter.v1",
+    "openEHR-EHR-OBSERVATION.abcd2_score.v0"
+  ]
+}

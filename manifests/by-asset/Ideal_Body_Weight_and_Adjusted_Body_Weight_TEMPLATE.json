@@ -1,0 +1,15 @@
+{
+  "asset": "Ideal_Body_Weight_and_Adjusted_Body_Weight_TEMPLATE",
+  "source_file": "Ideal_Body_Weight_and_Adjusted_Body_Weight_TEMPLATE.opt",
+  "mirrored_at": "2026-06-29T09:08:15.854930+00:00",
+  "templates": [],
+  "archetype_count": 0,
+  "missing_count": 4,
+  "archetypes": [],
+  "referenced_but_not_bundled": [
+    "openEHR-EHR-COMPOSITION.encounter.v1",
+    "openEHR-EHR-EVALUATION.gender.v1",
+    "openEHR-EHR-OBSERVATION.body_weight.v2",
+    "openEHR-EHR-OBSERVATION.height.v2"
+  ]
+}

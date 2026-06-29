@@ -1,0 +1,13 @@
+{
+  "asset": "Sequential_Organ_Failure_Assessment__SOFA__Score_TEMPLATE",
+  "source_file": "Sequential_Organ_Failure_Assessment__SOFA__Score_TEMPLATE.opt",
+  "mirrored_at": "2026-06-29T09:08:15.857942+00:00",
+  "templates": [],
+  "archetype_count": 0,
+  "missing_count": 2,
+  "archetypes": [],
+  "referenced_but_not_bundled": [
+    "openEHR-EHR-COMPOSITION.encounter.v1",
+    "openEHR-EHR-OBSERVATION.sofa_score.v0"
+  ]
+}

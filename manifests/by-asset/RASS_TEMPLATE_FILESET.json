@@ -1,0 +1,27 @@
+{
+  "asset": "RASS_TEMPLATE_FILESET",
+  "source_file": "RASS_TEMPLATE_FILESET.zip",
+  "mirrored_at": "2026-06-29T09:08:15.857145+00:00",
+  "templates": [
+    "RASS"
+  ],
+  "archetype_count": 2,
+  "missing_count": 0,
+  "archetypes": [
+    {
+      "id": "openEHR-EHR-COMPOSITION.encounter.v1",
+      "rm_class": "COMPOSITION",
+      "concept": "encounter",
+      "major_version": "1",
+      "path": "archetypes/composition/openEHR-EHR-COMPOSITION.encounter.v1.adl"
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.rass.v0",
+      "rm_class": "OBSERVATION",
+      "concept": "rass",
+      "major_version": "0",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.rass.v0.adl"
+    }
+  ],
+  "referenced_but_not_bundled": []
+}

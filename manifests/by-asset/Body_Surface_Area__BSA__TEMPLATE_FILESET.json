@@ -1,0 +1,41 @@
+{
+  "asset": "Body_Surface_Area__BSA__TEMPLATE_FILESET",
+  "source_file": "Body_Surface_Area__BSA__TEMPLATE_FILESET.zip",
+  "mirrored_at": "2026-06-29T09:08:15.849483+00:00",
+  "templates": [
+    "Body Surface Area (BSA)"
+  ],
+  "archetype_count": 4,
+  "missing_count": 0,
+  "archetypes": [
+    {
+      "id": "openEHR-EHR-COMPOSITION.encounter.v1",
+      "rm_class": "COMPOSITION",
+      "concept": "encounter",
+      "major_version": "1",
+      "path": "archetypes/composition/openEHR-EHR-COMPOSITION.encounter.v1.adl"
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.body_surface_area.v1",
+      "rm_class": "OBSERVATION",
+      "concept": "body_surface_area",
+      "major_version": "1",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.body_surface_area.v1.adl"
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.body_weight.v2",
+      "rm_class": "OBSERVATION",
+      "concept": "body_weight",
+      "major_version": "2",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.body_weight.v2.adl"
+    },
+    {
+      "id": "openEHR-EHR-OBSERVATION.height.v2",
+      "rm_class": "OBSERVATION",
+      "concept": "height",
+      "major_version": "2",
+      "path": "archetypes/observation/openEHR-EHR-OBSERVATION.height.v2.adl"
+    }
+  ],
+  "referenced_but_not_bundled": []
+}
