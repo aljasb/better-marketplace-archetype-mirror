@@ -271,6 +271,114 @@ def rebuild_repo_manifest() -> dict:
 
 
 # --------------------------------------------------------------------------- #
+# Importable entry point (intake-and-mirror)
+#
+# Everything above is unchanged: the nested-ZIP extraction, the per-asset
+# mirror and the repo-wide manifest rebuild all behave exactly as before. The
+# helpers below simply expose that pipeline as a single callable so a watcher
+# (scripts/watch.py) can process export ZIPs without shelling out.
+# --------------------------------------------------------------------------- #
+
+# Trailing tokens that Studio / Archetype Designer append to export file names.
+_EXPORT_TYPE_TOKENS = (
+    "form", "fileset", "file-set", "template", "templates",
+    "opt", "oet", "adl", "adls", "bundle", "export", "native",
+)
+
+
+def asset_name_from_export(zip_path) -> str:
+    """Derive a stable, slugified asset name from an export ZIP's file name.
+
+    Studio/AD exports are named like ``Spirometry_result_entry_1_2_0_FORM.zip``.
+    We repeatedly strip a trailing export-type token (``FORM``/``FILESET``/
+    ``OPT``/...) and a trailing numeric version group (e.g. ``_1_2_0`` or
+    ``_v1_2_0``) in either order, then slugify what remains. Re-exporting the
+    same asset at a newer version therefore maps to the *same* name, so the
+    per-asset manifest is overwritten in place rather than duplicated.
+
+    The derivation is deterministic; pass an explicit name to ``process_export``
+    if a particular export does not follow this convention.
+    """
+    stem = Path(zip_path).stem
+    prev = None
+    while stem and stem != prev:
+        prev = stem
+        # Strip a trailing version group: _1, _1_2, _1_2_0, _v1, _v1.2.0, etc.
+        stem = re.sub(r"[._-]v?\d+(?:[._-]\d+)*$", "", stem, flags=re.IGNORECASE)
+        # Strip a trailing export-type token.
+        for tok in _EXPORT_TYPE_TOKENS:
+            stem = re.sub(rf"[._-]{tok}$", "", stem, flags=re.IGNORECASE)
+    slug = re.sub(r"[^A-Za-z0-9]+", "-", stem).strip("-").lower()
+    return slug or "asset"
+
+
+def process_export(zip_path, asset_name=None) -> dict:
+    """Mirror one Better Studio export ZIP and refresh the manifests.
+
+    This is the importable entry point used by ``scripts/watch.py``. It wraps
+    the existing per-asset mirror (`mirror_one`) and the repo-wide manifest
+    rebuild (`rebuild_repo_manifest`) without altering either, so a single call
+    leaves the repository fully consistent for that export.
+
+    Parameters
+    ----------
+    zip_path
+        Path to a Studio export ZIP (outer ZIP -> TEMPLATE_FILESET.zip ->
+        Archetypes/*.adl). The archetypes are bundled inside, so no network
+        access or credentials are required.
+    asset_name
+        Optional override for the asset's name. When omitted it is derived
+        deterministically from the file name via ``asset_name_from_export``.
+
+    Returns
+    -------
+    dict
+        A result record::
+
+            {
+              "ok": True,                 # the export was mirrored
+              "asset": str,               # asset name used
+              "source_file": str,         # original ZIP file name
+              "assets": [str],            # assets processed (one per export)
+              "archetypes": [str],        # archetype ids written this run
+              "archetype_paths": [str],   # their repo-relative paths
+              "missing": [str],           # referenced but not bundled
+              "templates": [str],         # template ids seen in the fileset
+              "manifest_path": str,       # repo-relative per-asset manifest
+            }
+
+    Raises
+    ------
+    FileNotFoundError, ValueError
+        If the path is not an existing ``.zip`` file.
+    Any extraction error (e.g. ``zipfile.BadZipFile``) is allowed to propagate
+    so the caller can route the offending export to ``failed/``.
+    """
+    path = Path(zip_path)
+    if not path.is_file():
+        raise FileNotFoundError(f"Export not found: {path}")
+    if path.suffix.lower() != ".zip":
+        raise ValueError(f"Not a ZIP export (expected .zip): {path}")
+
+    name = asset_name or asset_name_from_export(path)
+    asset_manifest = mirror_one(path, name)
+    rebuild_repo_manifest()
+
+    safe = re.sub(r"[^A-Za-z0-9._-]+", "-", name).strip("-") or "asset"
+    return {
+        "ok": True,
+        "asset": asset_manifest["asset"],
+        "source_file": asset_manifest["source_file"],
+        "assets": [asset_manifest["asset"]],
+        "archetypes": [a["id"] for a in asset_manifest["archetypes"]],
+        "archetype_paths": [a["path"] for a in asset_manifest["archetypes"]],
+        "missing": asset_manifest.get("referenced_but_not_bundled", []),
+        "templates": asset_manifest.get("templates", []),
+        "manifest_path": f"manifests/by-asset/{safe}.json",
+    }
+
+
+# --------------------------------------------------------------------------- #
 def main() -> None:
     ap = argparse.ArgumentParser(description="Mirror archetypes from published Marketplace assets.")
     ap.add_argument("--asset", help="Path to one published asset (.zip/.opt/.xml/.adl or folder)")

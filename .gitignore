@@ -7,3 +7,13 @@ venv/
 .vscode/
 # staging area for assets you're about to mirror (optional convention)
 incoming/
+
+# Intake-and-mirror workflow: keep the folders in git but never track the
+# export ZIPs that pass through them. Only the extracted archetypes (under
+# archetypes/) and the manifests (under manifests/) are committed.
+intake/*
+!intake/.gitkeep
+processed/*
+!processed/.gitkeep
+failed/*
+!failed/.gitkeep
